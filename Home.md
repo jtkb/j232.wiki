@@ -16,7 +16,7 @@ Ultimately any Java package has to provide a native library using the Java Nativ
 ### Serial Port Usage In C 
 The following assumes familiarity with C level code and the serial programming documents listed in the reference section on this page or elsewhere in a reference section of this wiki. The simplest of C serial programming workflows to read from a serial port can be illustrated below:
 
-![C work flow image](images/C\ Work\ Flow.png "C Work Flow")  
+![C work flow image](https://github.com/jtkb/j232/wiki/images/C\ Work\ Flow.png "C Work Flow")  
 _C Work Flow_
 
 
