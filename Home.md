@@ -1,0 +1,42 @@
+# j232 Wiki
+
+## Introduction
+This wiki will attempt to outline the design and architecture of j232. It will also explain the goals of the library as there is not point in designing anything unless you know what ultimately what the design is to achieve. Currently in the early stages of the design, goals will be kept broad and few to allow manoeuvrability or flexibility in the design but as time progresses it is expected that new goals will be introduced that refine the preliminary ones but at the same time not negating them.
+
+## Initial Goals
+1. Create Java and JNI package and library respectively that function on Linux and allow the use of hardware serial ports from a Java application i.e. transmit and receive data over serial port link.
+2. Create the above package and library to operate in a simple manner so as to achieve a high reliability.
+3. Employ unit testing where possible.
+4. Employ build tools with both Java and JNI projects.
+5. Provide a single Java package that, together with its JNI library, can be used outside or inside an OSGi framework.
+
+## Simplicity
+Ultimately any Java package has to provide a native library using the Java Native Interface should it wish to interact with hardware not supported in a Java SDK (JDK) and Java Runtime Environment (JRE). It would therefore make sense to examine how serial port programming is achieved at a 'native level' in C code. C is not the only way which serial ports can be accessed at a 'native level' but it is the language for which most documentation and code examples is available, hence I will deal with C or C++ exclusively when talking of native code.
+
+### Serial Port Usage In C 
+The following assumes familiarity with C level code and the serial programming documents listed in the reference section on this page or elsewhere in a reference section of this wiki. The simplest of C serial programming workflows to read from a serial port can be illustrated below:
+
+__image to be included__
+
+For basic serial port interaction it is very much a linear workflow. This makes the C code very simple and thus very reliable. However this simplicity is at the expense of flexibility as it will be noted that once reading from the serial port has begun the operation waits, or blocks, until data is read, so-called synchronous operation. Asynchronous operations increase flexibility at the expense of simplicity however by providing simple synchronous native functions it may be possible to implement pseudo-asynchronous operation in Java code where the safety of the runtime environment may provide a robust means of achieving it. Writing data to the serial port is just as simple and the work flow is similar to that of read, the only difference being a `write()` operation instead of a `read()`:
+
+`write(file_descriptor, "ATZ\r", 4)`  
+
+Therefore to achieve goal 2 above, synchronous operation will be provided initially.
+
+
+## j232's Theory Of Operation
+
+_To be included._
+
+## References
+
+The Linux Document Project Serial HOWTO:  
+[http://www.tldp.org/HOWTO/Serial-HOWTO.html](http://www.tldp.org/HOWTO/Serial-HOWTO.html)
+
+The Linux Document Project Serial Port Programming HOWTO:  
+[http://tldp.org/HOWTO/Serial-Programming-HOWTO/](http://tldp.org/HOWTO/Serial-Programming-HOWTO/)
+
+Serial Programming Guide for POSIX Operating Systems, Micheal R. Sweet, 5th Edition.:  
+(Link may possibly be dead however I found several sources by searching for the above document title)  
+[https://www.cmrr.umn.edu/~strupp/serial.html](https://www.cmrr.umn.edu/~strupp/serial.html)
