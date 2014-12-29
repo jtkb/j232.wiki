@@ -16,13 +16,17 @@ Ultimately any Java package has to provide a native library using the Java Nativ
 ### Serial Port Usage In C 
 The following assumes familiarity with C level code and the serial programming documents listed in the reference section on this page or elsewhere in a reference section of this wiki. The simplest of C serial programming workflows to read from a serial port can be illustrated below:
 
-__image to be included__
+![C work flow image](../images/C\ Work\ Flow.png "C Work Flow")  
+_C Work Flow_
+
 
 For basic serial port interaction it is very much a linear workflow. This makes the C code very simple and thus very reliable. However this simplicity is at the expense of flexibility as it will be noted that once reading from the serial port has begun the operation waits, or blocks, until data is read, so-called synchronous operation. Asynchronous operations increase flexibility at the expense of simplicity however by providing simple synchronous native functions it may be possible to implement pseudo-asynchronous operation in Java code where the safety of the runtime environment may provide a robust means of achieving it. Writing data to the serial port is just as simple and the work flow is similar to that of read, the only difference being a `write()` operation instead of a `read()`:
 
 `write(file_descriptor, "ATZ\r", 4)`  
 
-Therefore to achieve goal 2 above, synchronous operation will be provided initially.
+Therefore to achieve goal 2 above, synchronous operation will only be provided initially. Consequently,  the JNI library functions only need to wrap the native functions which actually do the work which is again another simplification.
+
+Effectively the Java code needs to mimic certain actions carried out in C so it is worthwhile examining each of the steps above before we can implement Java code that does the same thing.
 
 
 ## j232's Theory Of Operation
