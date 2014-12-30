@@ -1,4 +1,5 @@
 # j232 Wiki
+Copyright 2014, Kerry Billingham
 
 ## Introduction
 This wiki will attempt to outline the design and architecture of j232. It will also explain the goals of the library as there is not point in designing anything unless you know what ultimately what the design is to achieve. Currently in the early stages of the design, goals will be kept broad and few to allow manoeuvrability or flexibility in the design but as time progresses it is expected that new goals will be introduced that refine the preliminary ones but at the same time not negating them.
@@ -28,6 +29,19 @@ Therefore to achieve goal 2 above, synchronous operation will only be provided i
 
 Effectively the Java code needs to mimic certain actions carried out in C so it is worthwhile examining each of the steps above before we can implement Java code that does the same thing.
 
+### Determine File Descriptor
+Devices are accessed via their respective device file found under `/dev` directory  as specified in the Filesystem Hierachy Standard and serial port device file names generally begin `ttyS` e.g. `ttyS0` for the first serial port (COM1 in the DOS world). However during the uptime of a Linux machine removable serial ports such as USB serial devices may come (attached) and go (unattached). It would therefore not make sense to evaluate exactly what serial ports are available at library load time, plus this would increase complexity and unreliability. Although the native `open()` function takes up to three parameters, a char-pointer to a char array containing the device file, e.g. `/dev/ttyS0`, an `int` value specifying the file access mode e.g. read-only, write-only or read-and-write,  and a third argument only used if the file to be opened does not exist but is to be created. As were are not creating the device file for a serial port the third argument will not be considered.
+
+In C the file access mode is typically specified by OR-ing pre-defined `#define` values:
+
+| Access Mode | Description                                |
+|-------------|--------------------------------------------|
+| O_RDONLY    | Open the file for reading only             |
+| O_WRONLY    | Open the file for writing only             |
+| O_RDWR      | Open the file for both reading and writing |  
+_(The Linux Programming Interface, Micheal Kerrisk)_
+
+In Java code then, the simplest technique to open a serial port would be to provide a method that accepts two parameters; a String containing the device file path and thus determined by the application and NOT the library, and an `int` whose value is equivalent the desired ORed flags above. However this simplicity comes with two obvious hazards; what happens if the pathname is not valid or the process does not have sufficient rights to access the device file and what happens if the file access mode flag is a value which is not equal to any or combination of the above? These points will be addressed later on in this Wiki.
 
 ## j232's Theory Of Operation
 
@@ -44,3 +58,6 @@ The Linux Document Project Serial Port Programming HOWTO:
 Serial Programming Guide for POSIX Operating Systems, Micheal R. Sweet, 5th Edition.:  
 (Link may possibly be dead however I found several sources by searching for the above document title)  
 [https://www.cmrr.umn.edu/~strupp/serial.html](https://www.cmrr.umn.edu/~strupp/serial.html)
+
+Filesystem Heirarchy Standard:  
+[http://www.pathname.com/fhs/](http://www.pathname.com/fhs/)
