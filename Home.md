@@ -43,6 +43,28 @@ _(The Linux Programming Interface, Micheal Kerrisk)_
 
 In Java code then, the simplest technique to open a serial port would be to provide a method that accepts two parameters; a String containing the device file path and thus determined by the application and NOT the library, and an `int` whose value is equivalent the desired ORed flags above. However this simplicity comes with two obvious hazards; what happens if the pathname is not valid or the process does not have sufficient rights to access the device file and what happens if the file access mode flag is a value which is not equal to any or combination of the above? These points will be addressed later on in this Wiki.
 
+### Create `termios` structure
+The `termios` structure allows various parameters to be changed on the serial port e.g. baud rate, flow control characters, input mode (canonical or non-canonical) etc. It is defined in the header file `termios.h` although there maybe several versions of this file on the development machine. On my machine the particular definition of `termios` is as follows:
+
+    typedef unsigned char	cc_t;
+    typedef unsigned int	speed_t;
+    typedef unsigned int	tcflag_t;
+    #define NCCS 32
+    struct termios
+      {
+        tcflag_t c_iflag;		/* input mode flags */
+        tcflag_t c_oflag;		/* output mode flags */
+        tcflag_t c_cflag;		/* control mode flags */
+        tcflag_t c_lflag;		/* local mode flags */
+        cc_t c_line;			/* line discipline */
+        cc_t c_cc[NCCS];		/* control characters */
+        speed_t c_ispeed;		/* input speed */
+        speed_t c_ospeed;		/* output speed */
+    #define _HAVE_STRUCT_TERMIOS_C_ISPEED 1
+    #define _HAVE_STRUCT_TERMIOS_C_OSPEED 1
+    };  
+
+There are several members of `termios` that are of type `tcflag_t` and two members of type `cc_t`. Similar to the file mode flags passed to the `open()` function the type `tcflag_t` members are `int` values that are ORed as required. Similarly too, if the setting of a `termios` struct were wrapped with a Java native function care must be exercised when passing the `int` value from Java to native. The same caution applies to the `cc_t` type members.
 ## j232's Theory Of Operation
 
 _To be included._
@@ -61,3 +83,6 @@ Serial Programming Guide for POSIX Operating Systems, Micheal R. Sweet, 5th Edit
 
 Filesystem Heirarchy Standard:  
 [http://www.pathname.com/fhs/](http://www.pathname.com/fhs/)
+
+IBM Best Practices for using the Java Native Interface:  
+[http://www.ibm.com/developerworks/library/j-jni/](http://www.ibm.com/developerworks/library/j-jni/)
