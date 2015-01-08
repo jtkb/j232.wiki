@@ -64,7 +64,25 @@ The `termios` structure allows various parameters to be changed on the serial po
     #define _HAVE_STRUCT_TERMIOS_C_OSPEED 1
     };  
 
-There are several members of `termios` that are of type `tcflag_t` and two members of type `cc_t`. Similar to the file mode flags passed to the `open()` function the type `tcflag_t` members are `int` values that are ORed as required. Similarly too, if the setting of a `termios` struct were wrapped with a Java native function care must be exercised when passing the `int` value from Java to native. The same caution applies to the `cc_t` type members.
+There are several members of `termios` that are of type `tcflag_t` and two members of type `cc_t`. Similar to the file mode flags passed to the `open()` function the type `tcflag_t` members are `int` values that are ORed as required. Similarly too, if the setting of a `termios` struct were wrapped with a Java native function care must be exercised when passing the `int` value from Java to native. The same caution applies to the `cc_t` type members.  
+
+## Set Terminal Control Attributes
+Once the `termios` structure has been populated it is a applied to the serial port with a call through to `tcsetattr()`:
+
+    return_value = tcsetattr(int file_descriptor, int term_action, termios* l_termios);  
+
+The first and last parameters are the file descriptor of the serial port and `termios` structure described above. The second parameter of type `int` is a value and directs the `termios` structure should be applied:  
+
+| Action    | Description                                                                             |
+|-----------|-----------------------------------------------------------------------------------------|
+| TCSANOW   | The change occurs immediately.                                                          |  
+| TCSADRAIN | The change occurs after all output written to the file-descriptor has been transmitted. |
+|           | This function should be used when changing parameters that affect output.               |
+| TCS FLUSH | The change occurs after all output written to the object referred to by the file        | |              descriptor has been transmitted, and all input that has been received but not read will be discarded before the changes is made. |  __termios.h__
+
+One of the above values must be passed across the Java-native boundary.
+
+
 ## j232's Theory Of Operation
 
 _To be included._
