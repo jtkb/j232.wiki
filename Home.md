@@ -76,12 +76,32 @@ The first and last parameters are the file descriptor of the serial port and `te
 | Action    | Description                                                                             |
 |-----------|-----------------------------------------------------------------------------------------|
 | TCSANOW   | The change occurs immediately.                                                          |  
-| TCSADRAIN | The change occurs after all output written to the file-descriptor has been transmitted. |
-|           | This function should be used when changing parameters that affect output.               |
-| TCS FLUSH | The change occurs after all output written to the object referred to by the file        | |              descriptor has been transmitted, and all input that has been received but not read will be discarded before the changes is made. |  __termios.h__
+| TCSADRAIN | The change occurs after all output written to the file-descriptor has been transmitted. This function should be used when changing parameters that affect output.
+| TCS FLUSH | The change occurs after all output written to the object referred to by the file desscriptor has been transmitted, and all input that has been received but not read will be discarded before the changes is made. | 
+_termios.h_
 
-One of the above values must be passed across the Java-native boundary.
+One of the above values must be passed across the Java-native boundary via the call to `tcsetattr()`.
 
+## Flush Serial Port
+The final stage is to flush the data from the output and/or input lines and is achieved through a call to `tcflush()`:
+
+    tcflush(int file_descriptor, int queue_selector)
+
+The queue selector must be one of the following flags:
+
+| Queue | Description
+|-------|------------
+| TCIFLUSH | Flush the data received but not read.
+| TCOFLUSH| Flush the data written but not transmitted.
+| TCIOFLUSH | Flush data received but not read and data written but not transmitted.
+
+## Read Data
+Finally the serial port is ready for a read or write:
+
+    ssize_t write(int fd, const void *buf, size_t count)
+    ssize_t read(int fd, void *buf, size_t count);
+
+Typicially `read()` or `write()` are placed within a loop. `write()` will return the number of bytes written if successful or -1 and sets the error number. `write()` can also be interrupted by a signal in which case it will return the number of bytes written if at least 1 byte has been written otherwise -1 is the return value . `read()` also returns the number of bytes read or -1 if unsuccessful however dependant upon the flags set during the call to `tcsetattr()`, `read()` may block.
 
 ## j232's Theory Of Operation
 
