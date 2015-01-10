@@ -4,3 +4,5 @@ After consideration of how serial communications is achieved in C code some desi
 2. The Java package must provide the same flags as used by native functions if only in equivalent in their meaning. The values of such flags do not need to match those of their equivalent native definition but a look-up method must be provided so that native code functions can translate the Java-domain flag value to its native-domain value.
 3. The Java package will not be an implementation of the [Java Communications API](http://www.oracle.com/technetwork/java/index-jsp-141752.html) however where possible Java classes and interfaces will be sub-classed and implemented respectively so as to allow the classes within the package to be used as slot-in-replacements for data sources from other hardware e.g. network, rotating disk files.
 4. The Java package must not prevent the calling of a native system call that could block. Java code stubs **must** be provided that will allow the unblocking of a thread **without** the termination of the whole process. It is not necessary at this stage to implement the code.
+
+![Class Diagram](./images/j232\ class\ diagram.png)
