@@ -108,7 +108,7 @@ The programming steps described above are very similar, set flags or a structure
 Another issue exists with native system calls that may block such as `read()`. Blocking may be prevented by setting the appropriate flags during the call to `open()` but a design may call for blocking during a `read()` call. Without any means to unblock the system call other than by sending data to the serial port, a thread can only be released by terminating the _process_. This is not ideal behaviour as there may be a valid reason for the thread to escape its block but for the _process_ to continue.  
 Finally both `read()` and `write()` require data buffers in the native and Java domains. The size of these buffers are specified in the Java domain and the native code would need to follow suit. Once again for the sake of simplicity, the buffers in native code would be allocated on the stack however as buffer sizes are specified in the Java domain there is the potential for the buffer size to be greater than the allowable native stack size.  
 
-[j232's Theory of Operation](../Theory-Of-Operation)
+[j232's Theory of Operation](Theory-Of-Operation)
 
 ## References
 
