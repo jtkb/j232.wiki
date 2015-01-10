@@ -103,9 +103,12 @@ Finally the serial port is ready for a read or write:
 
 Typicially `read()` or `write()` are placed within a loop. `write()` will return the number of bytes written if successful or -1 and sets the error number. `write()` can also be interrupted by a signal in which case it will return the number of bytes written if at least 1 byte has been written otherwise -1 is the return value . `read()` also returns the number of bytes read or -1 if unsuccessful however dependant upon the flags set during the call to `tcsetattr()`, `read()` may block.
 
-## j232's Theory Of Operation
+## Summary
+The programming steps described above are very similar, set flags or a structure and call a system function. For the sake of simplicity these system calls can be wrapped with a Java method however there is a technical hurdle to overcome. The flags or structure that these system calls require will be specified in the Java domain and passed through to native code. The values of the native flags can be found in the `termios.h` file but unfortunately there is no mechanism for Java code or compiler to reach into this header file and extract them. Therefore the most obvious solution is to extract the values at design time and place them into the Java code however this means it will not be future-proof. It is highly unlikely that the various native flag values will change but this is not guaranteed.  
+Another issue exists with native system calls that may block such as `read()`. Blocking may be prevented by setting the appropriate flags during the call to `open()` but a design may call for blocking during a `read()` call. Without any means to unblock the system call other than by sending data to the serial port, a thread can only be released by terminating the _process_. This is not ideal behaviour as there may be a valid reason for the thread to escape its block but for the _process_ to continue.  
+Finally both `read()` and `write()` require data buffers in the native and Java domains. The size of these buffers are specified in the Java domain and the native code would need to follow suit. Once again for the sake of simplicity, the buffers in native code would be allocated on the stack however as buffer sizes are specified in the Java domain there is the potential for the buffer size to be greater than the allowable native stack size.  
 
-_To be included._
+[j232's Theory of Operation](../Theory-Of-Operation)
 
 ## References
 
